@@ -17,15 +17,19 @@ ultimo_estado = ""
 
 while True:
     try:
-        response = requests.get(URL)
+        headers = {
+            "User-Agent": "Mozilla/5.0"
+        }
+
+        response = requests.get(URL, headers=headers)
         pagina = response.text.lower()
 
-        if "sold out" in pagina or "agotado" in pagina:
-          estado = "AGOTADO"
-        elif "ticket" in pagina or "price" in pagina or "mapa" in pagina:
-          estado = "POSIBLE_CAMBIO"
+        if "agotado" in pagina:
+            estado = "AGOTADO"
+        elif "comprar" in pagina or "entradas" in pagina:
+            estado = "DISPONIBLE"
         else:
-          estado = "SIN_CAMBIO"
+            estado = "SIN_CAMBIO"
 
         print("Estado:", estado)
 
@@ -34,7 +38,7 @@ while True:
 
             if estado == "DISPONIBLE":
                 enviar_mensaje("🚨 ¡HAY ENTRADAS EN TICKETMASTER!")
-        
+
         time.sleep(5)
 
     except:
